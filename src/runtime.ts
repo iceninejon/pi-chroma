@@ -53,7 +53,7 @@ export class Runtime {
 	thinkStartedAt = new Map<number, number>();
 	lastThinking: { ms: number; tokens: number } | undefined;
 
-	private painterCache: { theme: Theme; style: string; painter: Painter } | undefined;
+	private painterCache: { theme: Theme; style: string; painter: Painter; name?: string; appearance?: string } | undefined;
 
 	get motion(): Motion {
 		return effectiveMotion(this.config);
@@ -96,9 +96,11 @@ export class Runtime {
 		const theme = this.theme(fallback);
 		const c = this.painterCache;
 		const style = this.style;
-		if (c && c.theme === theme && c.style === style) return c.painter;
+		// `ctx.ui.theme` is a proxy whose identity never changes, so compare what is behind it too.
+		const { name, appearance } = theme;
+		if (c && c.theme === theme && c.style === style && c.name === name && c.appearance === appearance) return c.painter;
 		const painter = new Painter(theme, style);
-		this.painterCache = { theme, style, painter };
+		this.painterCache = { theme, style, name, appearance, painter };
 		return painter;
 	}
 

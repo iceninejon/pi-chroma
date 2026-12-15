@@ -161,6 +161,9 @@ export default function piChroma(pi: ExtensionAPI): void {
 		});
 		ctx.ui.setHeader((tui, theme) => {
 			rt.tui = tui;
+			// Ask for the current light/dark mode. Pi only subscribes to changes, so behind a multiplexer that does
+			// not answer OSC 11 (rmux) it would otherwise assume dark until the first switch.
+			tui.terminal.write("\x1b[?996n");
 			return new Header(theme);
 		});
 		ctx.ui.setEditorComponent((tui, theme, keybindings) => {
